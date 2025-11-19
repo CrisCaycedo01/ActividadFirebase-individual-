@@ -1,46 +1,40 @@
+// src/componentes/home.js
 export default async function mostrarHome() {
   const appContainer = document.getElementById('app');
-  appContainer.innerHTML = '<h2>Cargando proyectos...</h2>';
+  appContainer.innerHTML = '<h2>Cargando películas...</h2>';
 
   try {
-    const url = 'https://github.com/CrisCaycedo01/ActividadFirebase-individual-';
-    console.log('Llamando a:', url);
-
+    // 👉 Aquí va la URL de la API
+    const url = 'https://ghibliapi.vercel.app/films';
     const response = await fetch(url);
 
-    // Si hay 404/500, lo forzamos a error
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} - ${response.statusText}`);
     }
 
-    let proyectos;
-    try {
-      proyectos = await response.json();
-    } catch (e) {
-      throw new Error('La respuesta NO es JSON válido');
-    }
+    const films = await response.json();
 
+    // Limpiar contenedor
     appContainer.innerHTML = '';
 
-    proyectos.forEach((proyecto) => {
+    // Crear una tarjeta por película
+    films.forEach((film) => {
       const card = document.createElement('div');
       card.classList.add('app-card');
 
       card.innerHTML = `
-        <img src="${proyecto.icono}" alt="Icono de ${proyecto.nombreapp}" />
-        <div class="app-info">
-          <h2>${proyecto.nombreapp}</h2>
-          <p><strong>Descripción:</strong> ${proyecto.descripcion}</p>
-          <p><strong>Integrantes:</strong> ${proyecto.integrantes.join(', ')}</p>
-          <p><strong>Actividad:</strong> ${proyecto.actividad}</p>
-          <p><a href="${proyecto.url}" target="_blank">Ver archivos</a></p>
-        </div>
+        <h2>${film.title}</h2>
+        <p><strong>Título original:</strong> ${film.original_title}</p>
+        <p><strong>Director:</strong> ${film.director}</p>
+        <p><strong>Año:</strong> ${film.release_date}</p>
+        <p><strong>Puntaje:</strong> ${film.rt_score}</p>
+        <p><strong>Descripción:</strong> ${film.description}</p>
       `;
 
       appContainer.appendChild(card);
     });
   } catch (error) {
-    console.error('Error al cargar los datos:', error);
-    appContainer.innerHTML = `<p>Error al cargar los proyectos 😢<br>${error.message}</p>`;
+    console.error('Error al cargar las películas:', error);
+    appContainer.innerHTML = `<p>Error al cargar las películas 😢<br>${error.message}</p>`;
   }
 }
